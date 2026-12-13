@@ -56,9 +56,12 @@ function main(): void {
 
   // Read the file back and verify it byte-for-byte against the
   // picked text, so a truncated or re-encoded write fails loudly
-  // here instead of silently submitting the wrong entry.
+  // here instead of silently submitting the wrong entry. Then
+  // re-run the 1-200 gate on the decoded file contents as a
+  // final guard, in case the bytes on disk ever diverge.
   const written: Buffer = readFileSync(outputPath);
   const expected: Buffer = Buffer.from(ENTRY_TEXT, "utf8");
+  validateEntry(written.toString("utf8"));
   if (!written.equals(expected)) {
     throw new Error(
       `Read-back mismatch: wrote ${expected.length} bytes, read ${written.length} bytes from ${outputPath}.`,
